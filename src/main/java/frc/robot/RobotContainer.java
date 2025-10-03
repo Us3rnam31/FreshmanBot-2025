@@ -31,6 +31,8 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
+import edu.wpi.first.wpilibj.shuffleboard.Shuffleboard;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -60,6 +62,7 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /** This is the location for defining robot hardware, commands, and controller button bindings. */
 public class RobotContainer {
+  private final Field2d field = new Field2d();
 
   /** Define the Driver and, optionally, the Operator/Co-Driver Controllers */
   // Replace with ``CommandPS4Controller`` or ``CommandJoystick`` if needed
@@ -107,7 +110,7 @@ public class RobotContainer {
    * devices, and commands.
    */
   public RobotContainer() {
-
+    Shuffleboard.getTab("Field").add("Field", field);
     // Instantiate Robot Subsystems based on RobotType
     switch (Constants.getMode()) {
       case REAL:
@@ -116,6 +119,7 @@ public class RobotContainer {
         m_drivebase = new Drive();
         // m_flywheel = new Flywheel(new FlywheelIOSpark()); // new Flywheel(new
         // FlywheelIOTalonFX());
+
         m_scorer = new Scorer(new ScorerIOTalonFX());
         m_vision =
             switch (Constants.getVisionType()) {
@@ -187,6 +191,7 @@ public class RobotContainer {
         autoChooserPathPlanner =
             new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
         // Set the others to nullfrc.robot.subsystems.scorer.ScorerIOSpark
+        SmartDashboard.putData("Field", m_drivebase.getField());
         autoChooserChoreo = null;
         autoFactoryChoreo = null;
         break;
@@ -423,5 +428,14 @@ public class RobotContainer {
     // scoreTraj.done().onTrue(scoringSubsystem.score());
 
     return routine;
+  }
+
+  public void updatePose(Pose2d pose) {
+    field.setRobotPose(pose);
+  }
+
+  public Pose2d getCurrentPose() {
+    // Return the current pose from your odometry or localization subsystem
+    return new Pose2d(0, 0, new Rotation2d(0)); // Just a dummy for testing
   }
 }
